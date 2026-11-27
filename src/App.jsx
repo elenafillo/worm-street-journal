@@ -1190,10 +1190,13 @@ const styles = `
     .broadsheet-hero-layout { flex-direction: column; }
 
     /* A touch wider than square, so the photo isn't a whole screen tall;
-       square and portrait photos get bands at the sides. */
+       square and portrait photos get bands at the sides. The height cap is
+       for a narrow desktop window, where 5:4 of the full width would push the
+       story below the fold; a phone is tall enough that it never applies. */
     .broadsheet-hero-image {
       width: 100%;
       aspect-ratio: 5 / 4;
+      max-height: 40vh;
     }
 
     .broadsheet-hero-body { font-size: 15px; }
