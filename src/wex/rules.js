@@ -33,7 +33,7 @@
  */
 export const TRADE_RULES = [
   {
-    title: "Your three words are your account",
+    title: "Your two words are your account",
     body: "",
   },
   {

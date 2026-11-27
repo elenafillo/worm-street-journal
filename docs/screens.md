@@ -70,7 +70,7 @@ A vertical article feed with images alternating left and right. Not in the nav.
 
 ### `#trade` — the guest's exchange
 
-The gate asks for the three words on the guest's card, then a name the first
+The gate asks for the two words on the guest's card, then a name the first
 time. The code is kept in localStorage (`wex_code`). The dashboard shows net
 worth, % return, both ranks, a chart of the guest's own fortune (wealth line or
 per-slice P&L bars), holdings, the listings, and a trade sheet that previews

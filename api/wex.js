@@ -1,7 +1,7 @@
 // ============================================================================
 // /api/wex — the guest-facing exchange API
 // ============================================================================
-// Authentication is the player's three-word code. It is a bearer token: anyone
+// Authentication is the player's two-word code. It is a bearer token: anyone
 // holding it IS that player. That is the right trade-off for a party, and it
 // is why `players` has no anon SELECT policy — a code must never be fetchable.
 //

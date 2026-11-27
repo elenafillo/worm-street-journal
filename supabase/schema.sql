@@ -26,8 +26,8 @@
 -- ============================================================================
 
 -- Players --------------------------------------------------------------------
--- `code` is the only credential in the system: a three-word phrase, stored
--- hyphenated ('damp-tunnel-wriggler'). `code_norm` is the same thing stripped
+-- `code` is the only credential in the system: a two-word phrase, stored
+-- hyphenated ('slimy-dividend'). `code_norm` is the same thing stripped
 -- to letters and digits so login tolerates any punctuation or casing the guest
 -- types, and so two codes can never collide after normalisation.
 create table if not exists players (

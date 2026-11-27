@@ -36,6 +36,13 @@ links a guest as the company's CEO, which lets them file press releases. Each
 player can be CEO of only one company. The CEO's trading name is never copied
 into `ceo_name`.
 
+**CEO moves.** The press release form tells CEOs that announcing they
+**resign** drops their stock 30%, and a **breakthrough** lifts it 20%, each once
+a night. Nothing detects the word: when one lands in Held Stories, *Load into
+event*, set that company to −30 or +20, and fire. Keep track of who has used
+which; the game doesn't. If you change the figures, change the note in
+`SubmitForm` in [App.jsx](../src/App.jsx) too.
+
 ### Players tab
 
 Every code, name, cash, net worth and % return. From here: *+ Add player* (for

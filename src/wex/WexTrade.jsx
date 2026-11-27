@@ -46,15 +46,15 @@ function storedFlag(key, fallback) {
 }
 
 // ============================================================
-// The three-word gate
+// The two-word gate
 // ============================================================
 function Gate({ onIn }) {
-  const [words, setWords] = useState(["", "", ""]);
+  const [words, setWords] = useState(["", ""]);
   const [needsName, setNeedsName] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const refs = [useRef(null), useRef(null), useRef(null)];
+  const refs = [useRef(null), useRef(null)];
 
   const code = words.map((w) => w.trim()).filter(Boolean).join("-");
 
@@ -63,9 +63,9 @@ function Gate({ onIn }) {
     const parts = raw.split(/[\s\-_.,]+/).filter(Boolean);
     if (parts.length > 1) {
       const next = [...words];
-      parts.slice(0, 3).forEach((p, k) => { if (i + k < 3) next[i + k] = p.toLowerCase(); });
+      parts.slice(0, 2).forEach((p, k) => { if (i + k < 2) next[i + k] = p.toLowerCase(); });
       setWords(next);
-      refs[Math.min(i + parts.length, 2)].current?.focus();
+      refs[Math.min(i + parts.length, 1)].current?.focus();
       return;
     }
     const next = [...words];
@@ -77,7 +77,7 @@ function Gate({ onIn }) {
     if (busy) return;
     setError("");
     if (words.some((w) => !w.trim())) {
-      setError("All three words, please.");
+      setError("Both words, please.");
       return;
     }
     setBusy(true);
@@ -130,12 +130,12 @@ function Gate({ onIn }) {
       ) : (
         <>
           <div className="wex-words">
-            {[0, 1, 2].map((i) => (
+            {[0, 1].map((i) => (
               <input
                 key={i}
                 ref={refs[i]}
                 className="wex-word-input"
-                placeholder={["first", "second", "third"][i]}
+                placeholder={["first", "second"][i]}
                 value={words[i]}
                 autoFocus={i === 0}
                 autoCapitalize="none"
@@ -145,12 +145,12 @@ function Gate({ onIn }) {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") submit();
                   // Space moves on rather than typing a space into a word.
-                  if (e.key === " ") { e.preventDefault(); refs[Math.min(i + 1, 2)].current?.focus(); }
+                  if (e.key === " ") { e.preventDefault(); refs[Math.min(i + 1, 1)].current?.focus(); }
                 }}
               />
             ))}
           </div>
-          <div className="wex-gate-hint">The three words on your card.</div>
+          <div className="wex-gate-hint">The two words on your card.</div>
         </>
       )}
 

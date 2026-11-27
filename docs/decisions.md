@@ -5,7 +5,7 @@ The full reasoning for most of these is in [archive/WEX_plan.md](archive/WEX_pla
 | Decision | Why |
 |---|---|
 | All money logic in SQL, writes only through `api/` | The anon key is public. A trustworthy scoreboard is the whole game |
-| Three-word codes printed on cards, claimed with a name | Lets you hand specific fortunes to specific people. Codes are bearer tokens: fine for a party, as long as `players` is never readable |
+| Two-word codes printed on cards, claimed with a name | Lets you hand specific fortunes to specific people. Codes are bearer tokens: fine for a party, as long as `players` is never readable. Two words (1,600 combinations) are guessable by a determined guest; accepted for short, memorable codes, and a pranked code can be regenerated |
 | Unequal fortunes, drawn from a Pareto distribution | The inequality is the joke. The ratio matters, not the floor |
 | Two leaderboards: net worth and % return | Absolute wealth is the satire. % return keeps a poor player in the game |
 | Buy and sell only, no shorting | `holdings.shares` is signed and `trades.side` is free text, so shorting needs no migration later |

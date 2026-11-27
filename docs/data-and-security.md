@@ -6,7 +6,7 @@
   guest can write from devtools. So anon may only SELECT.
 - **Every write goes through `api/*.js`**, using the service-role key held in
   Vercel env vars. The service-role key bypasses RLS.
-- **A player's three-word code is the only credential.** Whoever holds a code
+- **A player's two-word code is the only credential.** Whoever holds a code
   *is* that player. So `players` can never be readable by anon, and the
   generated `supabase/players.seed.sql` is git-ignored.
 - The GM password (`GM_PASSWORD`) is checked server-side in `api/gm.js` and

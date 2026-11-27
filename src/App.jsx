@@ -2031,6 +2031,13 @@ function SubmitForm() {
               <span>
                 Press release for {who.ceo_of.ticker}
                 <small>An official statement from {who.ceo_of.name}. Always waits for the Fed&apos;s approval.</small>
+                {/* The two CEO moves. Nothing reads the headline automatically:
+                    the Fed spots the word in the held story and fires the move
+                    with it. Keep these figures in step with the GM guide. */}
+                <small>
+                  Announce that you <b>resign</b> and {who.ceo_of.ticker} falls 30%. Announce
+                  a <b>breakthrough</b> and it rises 20%. Each one once a night.
+                </small>
               </span>
             </label>
           )}
@@ -2329,15 +2336,19 @@ export default function App() {
           "WSJ" brand is gone; it is now the broadsheet link itself.
           WEX is the public market dashboard on the wall, TRADE is the guest's
           own phone screen. WEX used to point at TRADE, which was always a
-          slight lie.
-          WEX and TRADE are out of the bar for now; #wex and #trade still
-          work if typed in. */}
+          slight lie. */}
       {!BARE_ROUTES.includes(route) && <div className="nav">
         <span className={`nav-link ${route === "broadsheet" ? "active" : ""}`} onClick={() => navigate("broadsheet")}>
           WSJ
         </span>
         <span className={`nav-link ${route === "submit" ? "active" : ""}`} onClick={() => navigate("submit")}>
           FILE
+        </span>
+        <span className={`nav-link ${route === "wex" ? "active" : ""}`} onClick={() => navigate("wex")}>
+          WEX
+        </span>
+        <span className={`nav-link ${route === "trade" ? "active" : ""}`} onClick={() => navigate("trade")}>
+          TRADE
         </span>
         <span className={`nav-link ${route === "gm" ? "active" : ""}`} onClick={() => navigate("gm")}>
           FED

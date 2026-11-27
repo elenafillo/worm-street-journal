@@ -83,7 +83,7 @@ export function HowWexWorks({ open, onClose, driftEnabled = false }) {
 
       <div className="wex-how-foot">
         Everything on this screen is public. What you cannot see is anyone's
-        three words — not even the Worm Fed can look those up without opening a
+        two words — not even the Worm Fed can look those up without opening a
         drawer marked <em>Players</em>.
       </div>
     </dialog>

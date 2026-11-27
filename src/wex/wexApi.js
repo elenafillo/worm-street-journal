@@ -4,7 +4,7 @@
 // Mirrors the gmAction() shape already used by the GM panel.
 //
 // The code is a bearer token. It is kept in localStorage so a guest is not
-// retyping three words every time their phone locks, and it is sent on every
+// retyping two words every time their phone locks, and it is sent on every
 // request — there is no session.
 
 const STORAGE_KEY = "wex_code";

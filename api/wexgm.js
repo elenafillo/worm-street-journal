@@ -8,7 +8,7 @@
 // this moves money. Mixing them would make a mis-tap expensive.
 
 import { SUPABASE_URL, serviceHeaders, jsonBody, rest, rpc } from "./_supabase.js";
-import { ADJECTIVES, PLACES, WORMS } from "../src/wex/wordlists.js";
+import { randomCode } from "../src/wex/wordlists.js";
 import { OPENING_BELL, CLOSING_BELL } from "../src/wex/bell.js";
 
 const GM_PASSWORD = process.env.GM_PASSWORD;
@@ -67,13 +67,11 @@ async function settleHeld(id, fields) {
   return Array.isArray(rows) && rows.length > 0;
 }
 
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
-
 /** A code no one holds yet. The unique index is the real guarantee; this just
  *  avoids handing back an obvious collision. */
 async function freshCode() {
   for (let i = 0; i < 12; i++) {
-    const code = `${pick(ADJECTIVES)}-${pick(PLACES)}-${pick(WORMS)}`;
+    const code = randomCode();
     const hit = await rest("players", `select=id&code=eq.${code}`);
     if (!hit.length) return code;
   }

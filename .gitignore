@@ -40,3 +40,4 @@ src/App_broadsheet.jsx
 # scripts/generate-players.mjs, pasted into the SQL editor once, and after that
 # the database is the source of truth (GM panel → Players → Copy roster CSV).
 supabase/players.seed.sql
+supabase/codes.txt

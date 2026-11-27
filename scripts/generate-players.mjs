@@ -2,7 +2,7 @@
 // ============================================================================
 // WEX — generate the player roster
 // ============================================================================
-// Draws N unique three-word codes and a starting fortune for each, prints a
+// Draws N unique two-word codes and a starting fortune for each, prints a
 // table to eyeball, and writes supabase/players.seed.sql for you to review,
 // hand-edit, and paste into the Supabase SQL Editor.
 //
@@ -21,7 +21,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ADJECTIVES, PLACES, WORMS, TOTAL_COMBINATIONS } from "../src/wex/wordlists.js";
+import { randomCode, TOTAL_COMBINATIONS } from "../src/wex/wordlists.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "supabase", "players.seed.sql");
@@ -71,12 +71,10 @@ function paretoFortune() {
   return Math.min(CEILING, Math.max(FLOOR, round2sig(raw)));
 }
 
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
-
 const seen = new Set();
 const players = [];
 while (players.length < COUNT) {
-  const code = `${pick(ADJECTIVES)}-${pick(PLACES)}-${pick(WORMS)}`;
+  const code = randomCode();
   if (seen.has(code)) continue;      // the unique index would reject it anyway
   seen.add(code);
   players.push({ code, cash: paretoFortune() });
