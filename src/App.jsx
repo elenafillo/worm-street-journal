@@ -2050,7 +2050,7 @@ function SubmitForm() {
             />
             <span>
               Wait for approval
-              <small>Not published straight away. The Fed reads it first, and may move the market with it.</small>
+              <small>If this might trigger a market event, choose this option. It won&apos;t get published straight away, but it might trigger a market event...</small>
             </span>
           </label>
         </div>
