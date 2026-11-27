@@ -1,5 +1,6 @@
 import { SUPABASE_URL, serviceHeaders, jsonBody, rest, normaliseCode } from "./_supabase.js";
 import { FILING_NEEDS_LOGIN } from "../src/lib/config.js";
+import { printArticle } from "./_print.js";
 
 // Filing a story. See docs/archive/HELD_STORIES_brief.md.
 //
@@ -100,6 +101,11 @@ export default async function handler(req, res) {
       } catch (err) {
         console.error("[api/submit] filer not recorded:", err);
       }
+    }
+
+    // Live straight away: print it. A held story prints when the Fed approves it.
+    if (r.ok && article?.article_type === "article" && !article.held && !article.hidden) {
+      await printArticle(article);
     }
 
     // Unchanged shape: the form checks for an array whose first row has an id.

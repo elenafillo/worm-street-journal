@@ -8,6 +8,7 @@
 // this moves money. Mixing them would make a mis-tap expensive.
 
 import { SUPABASE_URL, serviceHeaders, jsonBody, rest, rpc } from "./_supabase.js";
+import { printArticle } from "./_print.js";
 import { randomCode } from "../src/wex/wordlists.js";
 import { OPENING_BELL, CLOSING_BELL } from "../src/wex/bell.js";
 
@@ -61,10 +62,11 @@ async function heldStories() {
 }
 
 /** Settle a held story without a market move. The `held=eq.true` filter means
- *  a story someone already fired or spiked is left alone and reported. */
+ *  a story someone already fired or spiked is left alone and reported.
+ *  Returns the settled story, or null if there was none to settle. */
 async function settleHeld(id, fields) {
   const rows = await patch(`articles?id=eq.${id}&held=eq.true`, { held: false, ...fields });
-  return Array.isArray(rows) && rows.length > 0;
+  return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 }
 
 /** A code no one holds yet. The unique index is the real guarantee; this just
@@ -231,6 +233,15 @@ export default async function handler(req, res) {
             payload: { message: params.headline },
           });
         }
+        // The attached story went live with the move: print it.
+        if (result.published && articleId) {
+          try {
+            const [story] = await rest("articles", `select=headline,body&id=eq.${encodeURIComponent(articleId)}`);
+            if (story) await printArticle(story);
+          } catch (err) {
+            console.error("[api/wexgm] story not printed:", err);
+          }
+        }
         return res.status(200).json({
           ok: true, ...result,
           ...(result.published ? { note: "Fired, and the story is on the paper." } : {}),
@@ -239,10 +250,12 @@ export default async function handler(req, res) {
 
       // The other two ways to settle a held story. (The third is fire_event
       // with an article_id, above.)
-      case "publish_held":
-        return res.status(200).json(await settleHeld(params.id, { hidden: false })
-          ? { ok: true, note: "Published, no market move." }
-          : { ok: false, error: "That story has already been dealt with." });
+      case "publish_held": {
+        const story = await settleHeld(params.id, { hidden: false });
+        if (!story) return res.status(200).json({ ok: false, error: "That story has already been dealt with." });
+        await printArticle(story);
+        return res.status(200).json({ ok: true, note: "Published, no market move." });
+      }
 
       case "spike_held":
         // Stays hidden: exactly what the newsroom's Hide does, so it can
