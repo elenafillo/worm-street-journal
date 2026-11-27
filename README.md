@@ -56,3 +56,7 @@ More in [docs/dev-notes.md](docs/dev-notes.md).
 | [docs/dev-notes.md](docs/dev-notes.md) | Dev server, Windows gotchas, lint |
 | [docs/decisions.md](docs/decisions.md) | Why things are the way they are |
 | [docs/archive/](docs/archive/) | The original WEX plan and held-stories brief, frozen |
+
+## Licence
+
+All rights reserved. See [LICENSE](LICENSE).
