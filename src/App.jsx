@@ -753,11 +753,15 @@ const styles = `
     overflow: hidden;
   }
 
+  /* The main column and the sidebar scroll, for whoever is reading on their
+     own screen. The projector never scrolls, so it only ever sees the first
+     screenful — which is laid out exactly as the old fixed page was. No
+     scrollbars, so the projector doesn't grow a grey bar down the side. */
   .broadsheet-main {
     flex: 1;
     padding: 14px 20px 10px;
     border-right: 2px solid var(--rule);
-    overflow: hidden;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -767,7 +771,22 @@ const styles = `
     width: 210px;
     flex-shrink: 0;
     padding: 14px 16px 10px;
-    overflow: hidden;
+    overflow-y: auto;
+  }
+
+  .broadsheet-main,
+  .broadsheet-sidebar { scrollbar-width: none; }
+  .broadsheet-main::-webkit-scrollbar,
+  .broadsheet-sidebar::-webkit-scrollbar { display: none; }
+
+  /* The first screenful: headline + three stories, exactly the column's
+     visible height. Everything after it is below the fold. */
+  .broadsheet-front {
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
 
   .broadsheet-sidebar-title {
@@ -889,6 +908,77 @@ const styles = `
     flex-shrink: 0;
   }
 
+  /* Clicking a front-page story jumps to its full text below. No visible
+     link, so the projector looks the same. */
+  .broadsheet-secondary-item.has-more { cursor: pointer; }
+  .broadsheet-secondary-item.has-more:hover .broadsheet-secondary-headline { text-decoration: underline; }
+
+  /* ── All stories, below the fold ── */
+  /* The top margin is more than the column's bottom padding, so not a
+     sliver of this peeks onto the projector. */
+  .broadsheet-all {
+    margin-top: 28px;
+    flex-shrink: 0;
+  }
+
+  .broadsheet-all-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    border-top: 2px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 6px 0;
+    margin-bottom: 14px;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .broadsheet-all-columns {
+    column-count: 3;
+    column-gap: 28px;
+    column-rule: 1px solid var(--paper-darker);
+  }
+
+  .broadsheet-story {
+    break-inside: avoid;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--paper-darker);
+    scroll-margin-top: 14px;
+  }
+
+  .broadsheet-story.flash { animation: story-flash 1.6s ease-out; }
+  @keyframes story-flash {
+    from { background: var(--paper-darker); }
+    to { background: transparent; }
+  }
+
+  .broadsheet-story-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    background: var(--paper-dark);
+    border: 1px solid var(--paper-darker);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .broadsheet-story .broadsheet-secondary-body {
+    overflow: visible;
+    white-space: pre-line;
+  }
+
+  .broadsheet-all-end {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px 0 18px;
+  }
+
   .gm-btn.headline-on { color: var(--gold); }
   .gm-btn.headline-on:hover { background: var(--gold); color: var(--paper); }
   .gm-btn.headline-off { color: var(--muted); text-decoration: line-through; }
@@ -998,6 +1088,28 @@ const styles = `
     font-size: 10px;
     color: var(--muted);
     padding: 4px 0 8px;
+  }
+
+  .sidebar-see-all {
+    display: block;
+    width: 100%;
+    margin: 4px 0 6px;
+    padding: 4px;
+    background: none;
+    border: 1px solid var(--paper-darker);
+    font-family: 'IM Fell English', serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .sidebar-see-all:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  [data-style="modern"] .sidebar-see-all {
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: 9px;
   }
 
   [data-style="modern"] .form-type-btn {
@@ -1112,6 +1224,12 @@ const styles = `
     }
 
     .broadsheet-secondary-headline { font-size: 15px; }
+
+    .broadsheet-front { height: auto; }
+
+    .broadsheet-all-columns { column-count: 1; }
+
+    .broadsheet-story-image { aspect-ratio: 5 / 4; }
 
     .broadsheet-sidebar {
       width: 100%;
@@ -1285,9 +1403,40 @@ function BroadsheetScreen() {
 
   const visibleArticles = articles.filter(a => !a.article_type || a.article_type === "article");
 
-  const notices = articles
-    .filter(a => a.article_type === "notice")
-    .slice(0, 4);
+  // The sidebar shows the first few; "See all" opens the rest, for a reader
+  // on their own screen. Collapsed by default, so the projector is unchanged.
+  const [allNotices, setAllNotices] = useState(false);
+  const [allEvents, setAllEvents] = useState(false);
+
+  // Someone is reading below the fold. The random headline holds still while
+  // they do, or the stories would reshuffle under them.
+  const mainRef = useRef(null);
+  const sidebarRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(
+      (mainRef.current?.scrollTop || 0) > 0 ||
+      (sidebarRef.current?.scrollTop || 0) > 0 ||
+      window.scrollY > 0   // phones: the whole page scrolls instead
+    );
+    const main = mainRef.current;
+    const sidebar = sidebarRef.current;
+    main?.addEventListener("scroll", check, { passive: true });
+    sidebar?.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      main?.removeEventListener("scroll", check);
+      sidebar?.removeEventListener("scroll", check);
+      window.removeEventListener("scroll", check);
+    };
+  }, []);
+  const reading = scrolled || allNotices || allEvents;
+
+  const NOTICES_SHOWN = 4;
+  const EVENTS_SHOWN = 6;
+
+  const allNoticeRows = articles.filter(a => a.article_type === "notice");
+  const notices = allNotices ? allNoticeRows : allNoticeRows.slice(0, NOTICES_SHOWN);
 
   // What's-on items drop off an hour after they start. Their own clock: the
   // articles no longer re-render the page every poll, only when news changes.
@@ -1296,18 +1445,18 @@ function BroadsheetScreen() {
     const id = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(id);
   }, []);
-  const events = articles
+  const allEventRows = articles
     .filter(a => a.article_type === "entertainment" && a.scheduled_at)
     .filter(a => now < new Date(a.scheduled_at).getTime() + 60 * 60 * 1000)
-    .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at))
-    .slice(0, 6);
+    .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
+  const events = allEvents ? allEventRows : allEventRows.slice(0, EVENTS_SHOWN);
 
   const headlinePool = mode === "random"
     ? visibleArticles.filter(a => a.can_be_headline !== false)
     : [];
 
   useEffect(() => {
-    if (mode !== "random" || headlinePool.length < 2) return;
+    if (mode !== "random" || headlinePool.length < 2 || reading) return;
     const timer = setInterval(() => {
       setHeadlineIdx(i => {
         let next;
@@ -1316,17 +1465,28 @@ function BroadsheetScreen() {
       });
     }, speed * 1000);
     return () => clearInterval(timer);
-  }, [mode, speed, headlinePool.length]);
+  }, [mode, speed, headlinePool.length, reading]);
 
   let headline = null;
-  let secondaryArticles = [];
+  let otherArticles;
   if (mode === "random" && headlinePool.length > 0) {
     headline = headlinePool[headlineIdx % headlinePool.length];
-    secondaryArticles = visibleArticles.filter(a => a.id !== headline.id).slice(0, 3);
+    otherArticles = visibleArticles.filter(a => a.id !== headline.id);
   } else {
     headline = visibleArticles[0] || null;
-    secondaryArticles = visibleArticles.slice(1, 4);
+    otherArticles = visibleArticles.slice(1);
   }
+  // Three on the front page; every one of them, in full, below the fold.
+  const secondaryArticles = otherArticles.slice(0, 3);
+
+  const jumpToStory = (id) => {
+    const el = document.getElementById(`story-${id}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.remove("flash");
+    void el.offsetWidth;   // restart the animation on a second click
+    el.classList.add("flash");
+  };
 
   const today = new Date().toLocaleDateString("en-GB", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
@@ -1352,50 +1512,80 @@ function BroadsheetScreen() {
         {breaking.length > 0 && <Ticker messages={breaking.map(b => b.message)} />}
 
         <div className="broadsheet-body">
-          <div className="broadsheet-main">
-            {loading && (
-              <div className="empty-state">
-                <span className="spinner" /> Awaiting dispatches from the trading floor...
-              </div>
-            )}
-            {!loading && visibleArticles.length === 0 && (
-              <div className="empty-state">No reports filed yet. The worms are still burrowing.</div>
-            )}
-            {headline && (
-              <div className="broadsheet-hero">
-                <div className="broadsheet-hero-headline">{headline.headline}</div>
-                <div className="broadsheet-hero-layout">
-                  {headline.image_url && (
-                    <img className="broadsheet-hero-image" src={headline.image_url} alt={headline.headline} />
-                  )}
-                  <div className="broadsheet-hero-text">
-                    <div className="broadsheet-hero-body">{headline.body}</div>
-                    <div className="article-byline" style={{ marginTop: "10px" }}>
-                      By {headline.author_name} · {formatDate(headline.created_at)}
+          <div className="broadsheet-main" ref={mainRef}>
+            <div className="broadsheet-front">
+              {loading && (
+                <div className="empty-state">
+                  <span className="spinner" /> Awaiting dispatches from the trading floor...
+                </div>
+              )}
+              {!loading && visibleArticles.length === 0 && (
+                <div className="empty-state">No reports filed yet. The worms are still burrowing.</div>
+              )}
+              {headline && (
+                <div className="broadsheet-hero">
+                  <div className="broadsheet-hero-headline">{headline.headline}</div>
+                  <div className="broadsheet-hero-layout">
+                    {headline.image_url && (
+                      <img className="broadsheet-hero-image" src={headline.image_url} alt={headline.headline} />
+                    )}
+                    <div className="broadsheet-hero-text">
+                      <div className="broadsheet-hero-body">{headline.body}</div>
+                      <div className="article-byline" style={{ marginTop: "10px" }}>
+                        By {headline.author_name} · {formatDate(headline.created_at)}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
-            {secondaryArticles.length > 0 && (
-              <div className="broadsheet-secondary">
-                {secondaryArticles.map(a => (
-                  <div key={a.id} className="broadsheet-secondary-item">
-                    {a.image_url && (
-                      <img className="broadsheet-secondary-image" src={a.image_url} alt={a.headline} />
-                    )}
-                    <div className="broadsheet-secondary-headline">{a.headline}</div>
-                    <div className="broadsheet-secondary-body">
-                      {a.body.slice(0, 160)}{a.body.length > 160 ? "…" : ""}
+              )}
+              {secondaryArticles.length > 0 && (
+                <div className="broadsheet-secondary">
+                  {secondaryArticles.map(a => {
+                    const cut = a.body.length > 160;
+                    return (
+                      <div
+                        key={a.id}
+                        className={`broadsheet-secondary-item${cut ? " has-more" : ""}`}
+                        onClick={cut ? () => jumpToStory(a.id) : undefined}
+                      >
+                        {a.image_url && (
+                          <img className="broadsheet-secondary-image" src={a.image_url} alt={a.headline} />
+                        )}
+                        <div className="broadsheet-secondary-headline">{a.headline}</div>
+                        <div className="broadsheet-secondary-body">
+                          {a.body.slice(0, 160)}{cut ? "…" : ""}
+                        </div>
+                        <div className="broadsheet-secondary-byline">By {a.author_name}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {otherArticles.length > 0 && (
+              <div className="broadsheet-all">
+                <div className="broadsheet-all-title">All Stories</div>
+                <div className="broadsheet-all-columns">
+                  {otherArticles.map(a => (
+                    <div key={a.id} id={`story-${a.id}`} className="broadsheet-story">
+                      {a.image_url && (
+                        <img className="broadsheet-story-image" src={a.image_url} alt={a.headline} loading="lazy" />
+                      )}
+                      <div className="broadsheet-secondary-headline">{a.headline}</div>
+                      <div className="broadsheet-secondary-body">{a.body}</div>
+                      <div className="broadsheet-secondary-byline">
+                        By {a.author_name} · {formatDate(a.created_at)}
+                      </div>
                     </div>
-                    <div className="broadsheet-secondary-byline">By {a.author_name}</div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+                <div className="broadsheet-all-end">— End of the edition —</div>
               </div>
             )}
           </div>
 
-          <div className="broadsheet-sidebar">
+          <div className="broadsheet-sidebar" ref={sidebarRef}>
             <div className="broadsheet-sidebar-title">Notices &amp; Entertainment</div>
 
             <div className="sidebar-section-label">Notices</div>
@@ -1408,6 +1598,11 @@ function BroadsheetScreen() {
                 <div className="sidebar-notice-byline">— {n.author_name}</div>
               </div>
             ))}
+            {allNoticeRows.length > NOTICES_SHOWN && (
+              <button className="sidebar-see-all" onClick={() => setAllNotices(v => !v)}>
+                {allNotices ? "Show fewer" : `See all notices (${allNoticeRows.length})`}
+              </button>
+            )}
 
             <div className="sidebar-section-label">Entertainment</div>
             {events.length === 0 ? (
@@ -1420,6 +1615,11 @@ function BroadsheetScreen() {
                 <div className="sidebar-notice-byline">— {e.author_name}</div>
               </div>
             ))}
+            {allEventRows.length > EVENTS_SHOWN && (
+              <button className="sidebar-see-all" onClick={() => setAllEvents(v => !v)}>
+                {allEvents ? "Show fewer" : `See all events (${allEventRows.length})`}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -2116,16 +2316,12 @@ export default function App() {
           "WSJ" brand is gone; it is now the broadsheet link itself.
           WEX is the public market dashboard on the wall, TRADE is the guest's
           own phone screen. WEX used to point at TRADE, which was always a
-          slight lie. */}
+          slight lie.
+          WEX and TRADE are out of the bar for now; #wex and #trade still
+          work if typed in. */}
       {!BARE_ROUTES.includes(route) && <div className="nav">
         <span className={`nav-link ${route === "broadsheet" ? "active" : ""}`} onClick={() => navigate("broadsheet")}>
           WSJ
-        </span>
-        <span className={`nav-link ${route === "wex" ? "active" : ""}`} onClick={() => navigate("wex")}>
-          WEX
-        </span>
-        <span className={`nav-link ${route === "trade" ? "active" : ""}`} onClick={() => navigate("trade")}>
-          TRADE
         </span>
         <span className={`nav-link ${route === "submit" ? "active" : ""}`} onClick={() => navigate("submit")}>
           FILE
