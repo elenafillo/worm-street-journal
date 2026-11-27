@@ -1168,11 +1168,21 @@ const styles = `
       overflow: visible;
     }
 
-    .broadsheet-main {
-      border-right: none;
-      border-bottom: 2px solid var(--rule);
-      overflow: visible;
+    /* The main column's box steps aside, so its front page and All Stories
+       sit beside the sidebar and the notices and events can go between them. */
+    .broadsheet-main { display: contents; }
+
+    .broadsheet-front {
+      order: 1;
       padding: 12px 16px;
+      min-width: 0;
+    }
+
+    .broadsheet-all {
+      order: 3;
+      margin-top: 0;
+      padding: 16px 16px 12px;
+      min-width: 0;
     }
 
     .broadsheet-hero-headline { font-size: 28px; }
@@ -1232,8 +1242,9 @@ const styles = `
     .broadsheet-story-image { aspect-ratio: 5 / 4; }
 
     .broadsheet-sidebar {
+      order: 2;
       width: 100%;
-      padding: 12px 16px 24px;
+      padding: 12px 16px 16px;
       border-top: 2px solid var(--rule);
     }
   }
