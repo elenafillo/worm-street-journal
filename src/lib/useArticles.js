@@ -35,7 +35,11 @@ const PAGE_MAX = 1000;
 // past the cursor covers it; merging by id makes the overlap harmless.
 const LOOKBACK_MS = 30_000;
 
-const newestFirst = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at);
+/** When a story went live: a held story's approval, not its filing. Falls
+ *  back to created_at until supabase/published.sql has run. */
+export const publishedAt = (a) => a.published_at || a.created_at;
+
+const newestFirst = (a, b) => Date.parse(publishedAt(b)) - Date.parse(publishedAt(a));
 
 /** Every visible article (or just `select` of each), paged by id so none are capped. */
 async function fetchAll(select) {
@@ -65,7 +69,7 @@ const sameVersion = (a, b) =>
   a && b && Number(a.visible) === Number(b.visible) && a.changed_at === b.changed_at;
 
 /**
- * Every article anon can see, newest first. Callers still filter by
+ * Every article anon can see, most recently published first. Callers still filter by
  * article_type; RLS has already removed hidden and held ones.
  */
 export function useArticles(intervalMs = POLL_MS) {

@@ -28,6 +28,11 @@ export default async function handler(req, res) {
         ]);
         const filedBy = new Map(filers.map((f) => [f.article_id, f.trading_name]));
         const tickerOf = new Map(companies.map((c) => [c.id, c.ticker]));
+        // In the order the paper runs them: by publishing time, as
+        // src/lib/useArticles.js does. Sorted here, not in the query, so this
+        // still works before supabase/published.sql has added the column.
+        const when = (a) => Date.parse(a.published_at || a.created_at);
+        articles.sort((a, b) => when(b) - when(a));
         return res.status(200).json(articles.map((a) => ({
           ...a,
           filed_by: filedBy.get(a.id) || null,

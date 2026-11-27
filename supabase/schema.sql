@@ -848,3 +848,37 @@ create or replace view articles_version
 
 revoke all on articles_version from anon, authenticated;
 grant select on articles_version to anon, service_role;
+
+
+-- ============================================================================
+-- 10. When a story went live
+-- ============================================================================
+-- The migration was supabase/published.sql. The front page leads with the
+-- most recently PUBLISHED story, so a held story leads once the Fed approves
+-- it, not from its hours-old filing time. Set once, the first time a story is
+-- visible; hiding and re-showing does not move it. See src/lib/useArticles.js.
+
+alter table articles add column if not exists published_at timestamptz;
+
+create index if not exists articles_published_at_idx on articles (published_at);
+
+create or replace function articles_stamp_published()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if tg_op = 'UPDATE' then
+    new.published_at := old.published_at;
+  end if;
+  if new.published_at is null and coalesce(new.hidden, false) = false and new.held = false then
+    new.published_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists articles_stamp_published on articles;
+create trigger articles_stamp_published
+  before insert or update on articles
+  for each row execute function articles_stamp_published();

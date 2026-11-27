@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { supabase } from "./lib/supabase.js";
 import { DISPLAY_STYLE, PARTY_THURSDAY, FILING_NEEDS_LOGIN } from "./lib/config.js";
 import { useBreaking } from "./lib/useBreaking.js";
-import { useArticles } from "./lib/useArticles.js";
+import { useArticles, publishedAt } from "./lib/useArticles.js";
 import WexTrade from "./wex/WexTrade.jsx";
 import WexAdmin from "./wex/WexAdmin.jsx";
 import { storedCode, wex } from "./wex/wexApi.js";
@@ -1384,7 +1384,7 @@ function DisplayScreen() {
                   <div className="article-headline">{article.headline}</div>
                   <div className="article-body">{article.body}</div>
                   <div className="article-byline">
-                    By {article.author_name} · {formatDate(article.created_at)} · {formatTime(article.created_at)}
+                    By {article.author_name} · {formatDate(publishedAt(article))} · {formatTime(publishedAt(article))}
                   </div>
                 </div>
               </div>
@@ -1543,7 +1543,7 @@ function BroadsheetScreen() {
                     <div className="broadsheet-hero-text">
                       <div className="broadsheet-hero-body">{headline.body}</div>
                       <div className="article-byline" style={{ marginTop: "10px" }}>
-                        By {headline.author_name} · {formatDate(headline.created_at)}
+                        By {headline.author_name} · {formatDate(publishedAt(headline))}
                       </div>
                     </div>
                   </div>
@@ -1586,7 +1586,7 @@ function BroadsheetScreen() {
                       <div className="broadsheet-secondary-headline">{a.headline}</div>
                       <div className="broadsheet-secondary-body">{a.body}</div>
                       <div className="broadsheet-secondary-byline">
-                        By {a.author_name} · {formatDate(a.created_at)}
+                        By {a.author_name} · {formatDate(publishedAt(a))}
                       </div>
                     </div>
                   ))}
@@ -2258,7 +2258,7 @@ function GMPanel() {
           <div className="gm-article-meta">
             By {a.author_name}
             {a.filed_by && <>, filed by <b>{a.filed_by}</b></>}
-            {" · "}{formatDate(a.created_at)} {formatTime(a.created_at)}
+            {" · "}{formatDate(publishedAt(a))} {formatTime(publishedAt(a))}
             {a.held
               ? <b className="gm-tag-held"> · HELD — awaiting approval</b>
               : a.hidden && " · HIDDEN"}
