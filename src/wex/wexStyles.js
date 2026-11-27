@@ -74,6 +74,8 @@ export const wexStyles = `
   .wex-return.up { color: var(--wex-up); }
   .wex-return.down { color: var(--red); }
   .wex-cash { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .wex-guide { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  .wex-guide a { color: var(--ink); font-weight: bold; }
 
   /* ---------------- Market status ---------------- */
   .wex-status {

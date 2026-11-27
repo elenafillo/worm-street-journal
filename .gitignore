@@ -41,3 +41,4 @@ src/App_broadsheet.jsx
 # the database is the source of truth (GM panel → Players → Copy roster CSV).
 supabase/players.seed.sql
 supabase/codes.txt
+supabase/party-setup.sql

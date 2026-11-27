@@ -642,6 +642,13 @@ export default function WexTrade() {
         </div>
       </div>
 
+      {/* The other three tabs, for a guest who only ever lands here from the
+          QR code. Same names as the nav bar, so they can find them up there. */}
+      <div className="wex-guide">
+        Check <a href="#wex">WEX</a> to see how the market is doing, <a href="#broadsheet">WSJ</a> to
+        check the news and <a href="#submit">FILE</a> to submit your own stories.
+      </div>
+
       {!market.is_open && (
         <div className="wex-status">The exchange is closed. No trading until the bell.</div>
       )}
