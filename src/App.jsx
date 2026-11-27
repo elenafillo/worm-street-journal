@@ -2050,7 +2050,7 @@ function SubmitForm() {
             />
             <span>
               Wait for approval
-              <small>If this might trigger a market event, choose this option. It won&apos;t get published straight away, but it might trigger a market event...</small>
+              <small>Could this move the market? Choose this. It won&apos;t be published straight away, and the Fed may turn it into a market event...</small>
             </span>
           </label>
         </div>
