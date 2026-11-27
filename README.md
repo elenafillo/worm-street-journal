@@ -20,7 +20,7 @@ breaking news, and controls the weather.
 | `#broadsheet` | WSJ | Newspaper front page. The default route, projected on the wall |
 | `#wex` | WEX | Market dashboard: chart, health, leaderboards, tape. Projected beside the broadsheet |
 | `#trade` | TRADE | Guest phone: log in with three words, see portfolio, buy and sell |
-| `#submit` | FILE | File an article, notice or event. Needs a WEX login |
+| `#submit` | FILE | File an article, notice or event. WEX login optional (`FILING_NEEDS_LOGIN`) |
 | `#gm` | FED | GM panel, password-gated |
 | `#ticker` | — | 80s terminal for the exchange. `?mode=random` for pop-up windows |
 | `#display` | — | Vertical article feed |

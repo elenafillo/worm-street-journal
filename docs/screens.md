@@ -80,15 +80,17 @@ help comes from `TRADE_RULES`.
 
 ### `#submit` — filing
 
-**Needs a WEX login.** Until then the button is greyed out. Three types:
+**A WEX login is optional** while `FILING_NEEDS_LOGIN` in
+[src/lib/config.js](../src/lib/config.js) is `false`; set it to `true` and the
+button is greyed out until they log in. Three types:
 
-- **Article**, optionally *Wait for approval* (held for the GM). A CEO also gets
-  *Press release*, which is always held.
+- **Article**. Logged in, optionally *Wait for approval* (held for the GM). A CEO
+  also gets *Press release*, which is always held.
 - **Notice**
 - **Event**, with a day button (THU–SUN, worked out from `PARTY_THURSDAY`) and a time
 
-Photos outside 4:5–5:4 open a crop box. All photos are shrunk before upload. The
-GM sees the filer's trading name; only the typed byline is printed.
+Photos outside 4:5–5:4 open a crop box. All photos are shrunk before upload. For
+a logged-in filer the GM sees their trading name; only the typed byline is printed.
 
 ## GM
 

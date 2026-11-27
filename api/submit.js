@@ -1,16 +1,18 @@
 import { SUPABASE_URL, serviceHeaders, jsonBody, rest, normaliseCode } from "./_supabase.js";
+import { FILING_NEEDS_LOGIN } from "../src/lib/config.js";
 
 // Filing a story. See docs/archive/HELD_STORIES_brief.md.
 //
-// Every story needs the WEX code of a claimed player (`code`). That is the
-// gate against strangers who find the link — it replaced the old shared
-// SUBMISSION_CODE, which is no longer checked and can be deleted from the
-// Vercel env vars. The filer's trading name is recorded in article_filers for
-// the GM's eyes only; only the typed byline is ever printed.
+// With FILING_NEEDS_LOGIN on, every story needs the WEX code of a claimed
+// player (`code`). That is the gate against strangers who find the link — it
+// replaced the old shared SUBMISSION_CODE, which is no longer checked and can
+// be deleted from the Vercel env vars. With it off, anyone can file, and a
+// code is optional. Either way, a logged-in filer's trading name is recorded
+// in article_filers for the GM's eyes only; only the typed byline is printed.
 //
 //   An ordinary story   `held: true` keeps it off the paper until the GM
 //                       approves it (from the Exchange tab, optionally with a
-//                       market move).
+//                       market move). Logged-in filers only.
 //   A press release     `press: true`. Only from a company's CEO. Always held,
 //                       and tagged with the CEO's company, which the server
 //                       looks up itself: the page never gets to say which.
@@ -49,16 +51,17 @@ export default async function handler(req, res) {
   const press = payload.press === true;
 
   try {
-    // Looked up once, used for both the gate and the CEO check.
+    // Looked up once, used for both the gate and the CEO check. Null when
+    // nobody is logged in, which is fine unless filing needs a login.
     const player = await playerFor(payload.code);
-    if (!player) {
+    if (!player && FILING_NEEDS_LOGIN) {
       return res.status(403).json({ error: "Log in to WEX to file a story.", needs_login: true });
     }
 
     const story = { author_name, headline, body, image_url, article_type, scheduled_at, can_be_headline };
 
     if (press) {
-      const companyId = await companyRunBy(player);
+      const companyId = player && await companyRunBy(player);
       if (!companyId) {
         return res.status(403).json({ error: "Only a CEO can file a press release, worm." });
       }
@@ -72,7 +75,7 @@ export default async function handler(req, res) {
 
     // Held = hidden as well, so every existing reader keeps skipping it, and
     // the "read articles" policy keeps it from anon entirely.
-    if (press || payload.held === true) Object.assign(story, { held: true, hidden: true });
+    if (press || (player && payload.held === true)) Object.assign(story, { held: true, hidden: true });
 
     const r = await fetch(`${SUPABASE_URL}/rest/v1/articles`, {
       method: "POST",
@@ -84,7 +87,7 @@ export default async function handler(req, res) {
     // Who filed it. Best effort: the story is already in, and losing the
     // GM's note of who wrote it is better than telling the guest it failed.
     const article = Array.isArray(data) ? data[0] : null;
-    if (r.ok && article?.id) {
+    if (r.ok && article?.id && player) {
       try {
         const f = await fetch(`${SUPABASE_URL}/rest/v1/article_filers`, {
           method: "POST",

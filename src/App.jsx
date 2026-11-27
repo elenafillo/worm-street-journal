@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 
 import { supabase } from "./lib/supabase.js";
-import { DISPLAY_STYLE, PARTY_THURSDAY } from "./lib/config.js";
+import { DISPLAY_STYLE, PARTY_THURSDAY, FILING_NEEDS_LOGIN } from "./lib/config.js";
 import { useBreaking } from "./lib/useBreaking.js";
 import { useArticles } from "./lib/useArticles.js";
 import WexTrade from "./wex/WexTrade.jsx";
@@ -1652,9 +1652,11 @@ function SubmitForm() {
   const fileRef = useRef();
   const partyDays = getPartyDays();
 
-  // Who is filing. A WEX login is the gate for every story (it replaced the
-  // shared submission code), and the same check says whether they run a
-  // company. undefined = still checking, null = not logged in.
+  // Who is filing. With FILING_NEEDS_LOGIN on, a WEX login is the gate for
+  // every story (it replaced the shared submission code); with it off, it's
+  // optional and only unlocks "Wait for approval" and press releases. The same
+  // check says whether they run a company. undefined = still checking,
+  // null = not logged in.
   const [who, setWho] = useState(undefined);
 
   // Checked on arrival and whenever the page regains focus, so a guest who
@@ -1788,7 +1790,7 @@ function SubmitForm() {
         return;
       }
     }
-    if (!who) {
+    if (FILING_NEEDS_LOGIN && !who) {
       setError("Log in to WEX first — tap TRADE, then come back.");
       return;
     }
@@ -1818,7 +1820,7 @@ function SubmitForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          code: who.code,
+          code: who?.code ?? null,
           author_name: form.author_name,
           headline: form.headline,
           body: form.body,
@@ -2036,7 +2038,7 @@ function SubmitForm() {
         </div>
       )}
 
-      {who === null && (
+      {who === null && FILING_NEEDS_LOGIN && (
         <div className="form-login-note">
           You need to be logged in to WEX to file a story. <a href="#trade">Log in on TRADE</a> with
           the words on your card, then come back here.
@@ -2045,7 +2047,7 @@ function SubmitForm() {
 
       {error && <div className="error-msg">{error}</div>}
 
-      <button className="submit-btn" onClick={handleSubmit} disabled={submitting || !who || processing || cropping}>
+      <button className="submit-btn" onClick={handleSubmit} disabled={submitting || who === undefined || (FILING_NEEDS_LOGIN && !who) || processing || cropping}>
         {submitting
           ? <><span className="spinner" />Filing...</>
           : who === undefined ? "Checking your papers…"
