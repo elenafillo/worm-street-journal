@@ -541,8 +541,8 @@ function HeldStory({ s, ticker, loaded, busy, onLoad, onPublish, onSpike }) {
             By {s.author_name}
             {s.filed_by && <>, filed by <b>{s.filed_by}</b></>}
           </div>
-          <div className="wex-admin-hint" style={{ marginTop: 0 }}>
-            {body.slice(0, 160)}{body.length > 160 ? "…" : ""}
+          <div className="wex-admin-hint" style={{ marginTop: 0, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            {body}
           </div>
         </div>
       </div>
