@@ -1109,6 +1109,12 @@ const styles = `
 
   .sidebar-see-all:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
+  a.sidebar-see-all {
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+  }
+
   [data-style="modern"] .sidebar-see-all {
     font-family: 'Inter', Arial, sans-serif;
     font-size: 9px;
@@ -1636,6 +1642,15 @@ function BroadsheetScreen() {
                 {allEvents ? "Show fewer" : `See all events (${allEventRows.length})`}
               </button>
             )}
+
+            {/* A plain page outside the app — see public/crossword/. */}
+            <div className="sidebar-section-label">Puzzles</div>
+            <div className="sidebar-notice">
+              <div className="sidebar-notice-headline">The Worm Street Cryptic</div>
+              <div className="sidebar-notice-body">A 9×9 cryptic crossword. Solve it on your phone.</div>
+              <div className="sidebar-notice-byline">— Chris</div>
+            </div>
+            <a className="sidebar-see-all" href="/crossword">Solve the crossword</a>
           </div>
         </div>
       </div>

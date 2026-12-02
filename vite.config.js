@@ -70,7 +70,23 @@ function localApi() {
   }
 }
 
+/**
+ * Serve public/crossword/index.html at /crossword in dev, as Vercel does in
+ * production. Without this Vite's SPA fallback answers with the app instead.
+ */
+function crosswordIndex() {
+  return {
+    name: 'crossword-index',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (req.url === '/crossword' || req.url === '/crossword/') req.url = '/crossword/index.html'
+        next()
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), localApi()],
+  plugins: [react(), localApi(), crosswordIndex()],
 })
