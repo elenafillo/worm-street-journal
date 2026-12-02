@@ -12,6 +12,8 @@ import { wexStyles } from "./wex/wexStyles.js";
 import { dashStyles } from "./wex/dashStyles.js";
 import TickerDash from "./wex/TickerDash.jsx";
 import { tickerStyles } from "./wex/tickerStyles.js";
+import RecapScreen from "./wex/RecapScreen.jsx";
+import { recapStyles } from "./wex/recapStyles.js";
 import PhotoCropper, { cropperStyles } from "./PhotoCropper.jsx";
 import { clampRatio, needsCrop, readPhoto, renderPhoto } from "./lib/photo.js";
 
@@ -2302,7 +2304,7 @@ function GMPanel() {
 // ============================================================
 // Root App with simple routing
 // ============================================================
-const ROUTES = ["broadsheet", "display", "submit", "gm", "trade", "wex", "ticker"];
+const ROUTES = ["broadsheet", "display", "submit", "gm", "trade", "wex", "ticker", "recap"];
 
 // Wall screens that fill the viewport and draw no nav bar of their own.
 const BARE_ROUTES = ["ticker"];
@@ -2333,13 +2335,14 @@ export default function App() {
 
   return (
     <div data-style={DISPLAY_STYLE}>
-      <style>{styles}{wexStyles}{dashStyles}{tickerStyles}{cropperStyles}</style>
+      <style>{styles}{wexStyles}{dashStyles}{tickerStyles}{cropperStyles}{recapStyles}</style>
       {/* Five short labels, still one phone line without wrapping — roughly
           290px of text and gaps inside a 320px viewport. The old standalone
           "WSJ" brand is gone; it is now the broadsheet link itself.
           WEX is the public market dashboard on the wall, TRADE is the guest's
           own phone screen. WEX used to point at TRADE, which was always a
-          slight lie. */}
+          slight lie. With trading over, RECAP has TRADE's slot; #trade still
+          resolves, for old links and for logging in to see your own line. */}
       {!BARE_ROUTES.includes(route) && <div className="nav">
         <span className={`nav-link ${route === "broadsheet" ? "active" : ""}`} onClick={() => navigate("broadsheet")}>
           WSJ
@@ -2350,8 +2353,8 @@ export default function App() {
         <span className={`nav-link ${route === "wex" ? "active" : ""}`} onClick={() => navigate("wex")}>
           WEX
         </span>
-        <span className={`nav-link ${route === "trade" ? "active" : ""}`} onClick={() => navigate("trade")}>
-          TRADE
+        <span className={`nav-link ${route === "recap" ? "active" : ""}`} onClick={() => navigate("recap")}>
+          RECAP
         </span>
         <span className={`nav-link ${route === "gm" ? "active" : ""}`} onClick={() => navigate("gm")}>
           FED
@@ -2362,6 +2365,7 @@ export default function App() {
       {route === "broadsheet" && <BroadsheetScreen />}
       {route === "wex" && <WexDash />}
       {route === "trade" && <WexTrade />}
+      {route === "recap" && <RecapScreen />}
       {route === "submit" && <SubmitForm />}
       {route === "gm" && <GMPanel />}
     </div>
