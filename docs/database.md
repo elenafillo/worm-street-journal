@@ -23,6 +23,8 @@ All of these have been run on the live project (as of 2026-10-02).
 | [held.sql](../supabase/held.sql) | Held stories, press releases, `article_filers`, one CEO per company | ✅ |
 | [news.sql](../supabase/news.sql) | `articles.updated_at` + trigger, `articles_version` view | ✅ |
 | [comments.sql](../supabase/comments.sql) | `comments` table and `comment_summary` view. **Not run yet** | ✅ |
+| [push.sql](../supabase/push.sql) | `push_subscriptions`: one row per device on the Notifications screen. Service role only | ⬜ |
+| [push-send.sql](../supabase/push-send.sql) | Redefines `articles_ntfy()` to also Web Push each story via `/api/push-send`. Needs Vault secrets `push_send_url`, `push_secret`. Supersedes the function in ntfy.sql. **Not run yet** | ⬜ |
 | [reset.sql](../supabase/reset.sql) | The two reset calls, to keep open in an editor tab | — |
 | [smoke_test.sql](../supabase/smoke_test.sql) | Trades with a test player and checks the arithmetic. Setup only, never mid-party | — |
 

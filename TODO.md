@@ -37,6 +37,8 @@ The one backlog. Per-party chores are in
 - [ ] Event deck: one-tap preset events (see [archive/WEX_plan.md §5](docs/archive/WEX_plan.md)).
 
 ## Notifications
+- [ ] Web Push: add `VAPID_PRIVATE_KEY` and `PUSH_SECRET` to Vercel, add the Vault secrets, run `push-send.sql`.
+- [ ] Web Push: test on a real iPhone (Home Screen app) and Android phone from a preview deploy.
 - [ ] Add channels, notifications to each
 - [ ] Add notification only on verification option
 - [ ] Test managed channels with pro nfty

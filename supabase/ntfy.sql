@@ -4,6 +4,9 @@
 -- Paste this whole file into the Supabase SQL Editor and run it.
 -- Idempotent: safe to re-run while iterating.
 --
+-- SUPERSEDED: push-send.sql redefines articles_ntfy() to send Web Push as
+-- well. Once that has run, don't re-run this file: it would drop Web Push.
+--
 -- WHAT IT DOES
 --   When a story goes live on the broadsheet, one push goes to the main ntfy
 --   topic, and tapping it opens the broadsheet. If the story has a photo, the

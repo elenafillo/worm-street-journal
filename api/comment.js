@@ -1,4 +1,5 @@
 import { SUPABASE_URL, serviceHeaders, jsonBody, rest, playerFor } from "./_supabase.js";
+import { sendToChannel } from "./_push.js";
 import { FILING_NEEDS_LOGIN } from "../src/lib/config.js";
 
 // Posting a comment under a story. See supabase/comments.sql.
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
     if (!/^[0-9a-f-]{36}$/i.test(articleId)) {
       return res.status(404).json({ error: "No such story." });
     }
-    const story = await rest("articles", `select=id&id=eq.${articleId}&hidden=eq.false`);
+    const story = await rest("articles", `select=id,headline&id=eq.${articleId}&hidden=eq.false`);
     if (!story.length) return res.status(404).json({ error: "No such story." });
 
     const r = await fetch(`${SUPABASE_URL}/rest/v1/comments`, {
@@ -45,6 +46,18 @@ export default async function handler(req, res) {
       console.error("[api/comment]", data);
       return res.status(500).json({ error: "The press jammed. Try again." });
     }
+
+    // Everyone on the comments channel. Awaited, because Vercel may freeze the
+    // function once it has answered; sendToChannel never throws. One tag per
+    // story, so a busy thread replaces its notification rather than stacking.
+    const headline = (story[0].headline || "").trim() || "a story";
+    await sendToChannel("comments", {
+      title: `${name} on "${headline}"`,
+      body,
+      url: `/#story?id=${articleId}`,
+      tag: `comments-${articleId}`,
+    });
+
     return res.status(200).json({ ok: true, comment: data[0] });
   } catch (err) {
     console.error("[api/comment]", err);
