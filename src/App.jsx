@@ -17,6 +17,7 @@ import { tickerStyles } from "./wex/tickerStyles.js";
 import RecapScreen from "./wex/RecapScreen.jsx";
 import { recapStyles } from "./wex/recapStyles.js";
 import PhotoCropper, { cropperStyles } from "./PhotoCropper.jsx";
+import NotificationsScreen from "./NotificationsScreen.jsx";
 import { clampRatio, needsCrop, readPhoto, renderPhoto } from "./lib/photo.js";
 
 // ============================================================
@@ -510,6 +511,16 @@ const styles = `
   }
 
   .nav-link:hover, .nav-link.active { opacity: 1; }
+
+  /* The ⋮ in the top right: Notifications, for now the only thing behind it. */
+  .nav .nav-link.nav-more {
+    margin-left: auto;
+    background: none;
+    border: none;
+    padding: 0 4px;
+    font-size: 20px;
+    line-height: 1;
+  }
 
   .nav-brand {
     font-family: 'UnifrakturMaguntia', cursive;
@@ -2395,7 +2406,7 @@ function GMPanel() {
 // ============================================================
 // Root App with simple routing
 // ============================================================
-const ROUTES = ["broadsheet", "story", "display", "submit", "gm", "trade", "wex", "ticker", "recap"];
+const ROUTES = ["broadsheet", "story", "display", "submit", "gm", "trade", "wex", "ticker", "recap", "notifications"];
 
 // Wall screens that fill the viewport and draw no nav bar of their own.
 const BARE_ROUTES = ["ticker"];
@@ -2450,6 +2461,14 @@ export default function App() {
         <span className={`nav-link ${route === "gm" ? "active" : ""}`} onClick={() => navigate("gm")}>
           FED
         </span>
+        <button
+          type="button"
+          className={`nav-link nav-more ${route === "notifications" ? "active" : ""}`}
+          aria-label="Notifications"
+          onClick={() => navigate("notifications")}
+        >
+          ⋮
+        </button>
       </div>}
       {route === "display" && <DisplayScreen />}
       {route === "ticker" && <TickerDash />}
@@ -2460,6 +2479,7 @@ export default function App() {
       {route === "recap" && <RecapScreen />}
       {route === "submit" && <SubmitForm />}
       {route === "gm" && <GMPanel />}
+      {route === "notifications" && <NotificationsScreen />}
     </div>
   );
 }

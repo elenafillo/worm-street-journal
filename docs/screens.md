@@ -102,6 +102,15 @@ under a typed name; a WEX login signs it with the trading name instead. Comments
 are capped at 500 characters. The Fed deletes them from the Newsroom tab
 (**Comments** on each article).
 
+### `#notifications` — the ⋮ in the nav
+
+One tick box per channel in `PUSH_CHANNELS` ([config.js](../src/lib/config.js)):
+**New stories** and **Every comment**. The first tick asks for permission and
+subscribes this device; unticking the last unsubscribes it. Per device, no login.
+On an iPhone in Safari it shows the Add to Home Screen steps instead: iOS only
+allows push from the Home Screen app. Sending isn't built yet, so for now this
+only saves the subscription.
+
 ## GM
 
 ### `#gm` — the Fed
