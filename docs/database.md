@@ -22,6 +22,7 @@ All of these have been run on the live project (as of 2026-10-02).
 | [events.sql](../supabase/events.sql) | `market_events.moves`: one event moves up to four companies | ✅ |
 | [held.sql](../supabase/held.sql) | Held stories, press releases, `article_filers`, one CEO per company | ✅ |
 | [news.sql](../supabase/news.sql) | `articles.updated_at` + trigger, `articles_version` view | ✅ |
+| [comments.sql](../supabase/comments.sql) | `comments` table and `comment_summary` view. **Not run yet** | ✅ |
 | [reset.sql](../supabase/reset.sql) | The two reset calls, to keep open in an editor tab | — |
 | [smoke_test.sql](../supabase/smoke_test.sql) | Trades with a test player and checks the arithmetic. Setup only, never mid-party | — |
 

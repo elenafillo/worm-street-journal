@@ -1,4 +1,4 @@
-import { SUPABASE_URL, serviceHeaders, jsonBody, rest, normaliseCode } from "./_supabase.js";
+import { SUPABASE_URL, serviceHeaders, jsonBody, rest, playerFor } from "./_supabase.js";
 import { FILING_NEEDS_LOGIN } from "../src/lib/config.js";
 import { printArticle } from "./_print.js";
 
@@ -17,19 +17,6 @@ import { printArticle } from "./_print.js";
 //   A press release     `press: true`. Only from a company's CEO. Always held,
 //                       and tagged with the CEO's company, which the server
 //                       looks up itself: the page never gets to say which.
-
-/** The claimed player behind a WEX code, or null. Unclaimed accounts have no
- *  trading name, so they count as nobody. */
-async function playerFor(code) {
-  const norm = normaliseCode(code);
-  if (!norm) return null;
-  const rows = await rest(
-    "players",
-    `select=id,display_name,is_claimed&code_norm=eq.${encodeURIComponent(norm)}`
-  );
-  const p = Array.isArray(rows) ? rows[0] : null;
-  return p && p.is_claimed ? p : null;
-}
 
 /** The one listed company this player runs, or null (a unique index
  *  guarantees at most one). Same rule as `ceo_of` in /api/wex. */

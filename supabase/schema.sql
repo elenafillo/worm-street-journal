@@ -882,3 +882,48 @@ drop trigger if exists articles_stamp_published on articles;
 create trigger articles_stamp_published
   before insert or update on articles
   for each row execute function articles_stamp_published();
+
+
+-- ============================================================================
+-- 11. Comments
+-- ============================================================================
+-- The migration was supabase/comments.sql. Written only by /api/comment;
+-- anon reads the comments on stories it can already see. comment_summary is
+-- what the broadsheet polls: a count and the newest comment per story.
+
+create table if not exists comments (
+  id          bigserial primary key,
+  article_id  uuid not null references articles(id) on delete cascade,
+  author_name text not null check (char_length(author_name) between 1 and 40),
+  body        text not null check (char_length(body) between 1 and 500),
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists comments_article_time_idx on comments (article_id, created_at);
+
+-- The subquery runs under the reader's RLS on articles, so a hidden story's
+-- comments are hidden with it.
+alter table comments enable row level security;
+
+drop policy if exists "read comments" on comments;
+create policy "read comments" on comments
+  for select to public using (article_id in (select id from articles));
+
+revoke all on comments from anon, authenticated;
+grant select on comments to anon;
+grant select, insert, update, delete on comments to service_role;
+grant usage, select on sequence comments_id_seq to service_role;
+
+create or replace view comment_summary
+  with (security_invoker = true) as
+  select distinct on (c.article_id)
+         c.article_id,
+         count(*) over (partition by c.article_id) as count,
+         c.author_name as last_author,
+         c.body        as last_body,
+         c.created_at  as last_at
+    from comments c
+   order by c.article_id, c.created_at desc;
+
+revoke all on comment_summary from anon, authenticated;
+grant select on comment_summary to anon, service_role;

@@ -15,6 +15,8 @@ it reflows into one scrolling column.
   `can_be_headline` (GM toggle) can be the hero in random mode.
 - Photos sit whole inside square slots.
 - Breaking-news banners run across the top. Several can be live at once.
+- Clicking any story opens it at `#story`. Under each byline: the comment
+  count and the newest comment (polled every 10 s from `comment_summary`).
 
 | Param | Values | Default |
 |---|---|---|
@@ -91,6 +93,14 @@ button is greyed out until they log in. Three types:
 
 Photos outside 4:5–5:4 open a crop box. All photos are shrunk before upload. For
 a logged-in filer the GM sees their trading name; only the typed byline is printed.
+
+### `#story?id=…` — one story and its comments
+
+The full story, its comments (oldest first, polled every 5 s) and a box to add
+one. Same login rule as filing: with `FILING_NEEDS_LOGIN` off, anyone comments
+under a typed name; a WEX login signs it with the trading name instead. Comments
+are capped at 500 characters. The Fed deletes them from the Newsroom tab
+(**Comments** on each article).
 
 ## GM
 

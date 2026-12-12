@@ -38,6 +38,19 @@ export function normaliseCode(code) {
   return String(code || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+/** The claimed player behind a WEX code, or null. Unclaimed accounts have no
+ *  trading name, so they count as nobody. Used by /api/submit and /api/comment. */
+export async function playerFor(code) {
+  const norm = normaliseCode(code);
+  if (!norm) return null;
+  const rows = await rest(
+    "players",
+    `select=id,display_name,is_claimed&code_norm=eq.${encodeURIComponent(norm)}`
+  );
+  const p = Array.isArray(rows) ? rows[0] : null;
+  return p && p.is_claimed ? p : null;
+}
+
 export function serviceHeaders() {
   return {
     apikey: SUPABASE_SERVICE_ROLE_KEY,

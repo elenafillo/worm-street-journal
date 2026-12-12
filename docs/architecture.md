@@ -2,10 +2,10 @@
 
 ```
 Wall      #broadsheet  #wex  #ticker  #display  ──┐
-Phone     #trade  #submit                       ──┤  anon key, read-only
+Phone     #trade  #submit  #story               ──┤  anon key, read-only
 GM        #gm                                     │  (PostgREST, polled)
                                                   ▼
-              POST /api/submit  /api/wex  /api/gm  /api/wexgm
+              POST /api/submit  /api/comment  /api/wex  /api/gm  /api/wexgm
                      │  service-role key, server-side only
                      ▼
               Supabase Postgres ── pg_cron (drift, every minute)
@@ -50,7 +50,7 @@ market hook drop its history and fetch it again.
 | [src/lib/](../src/lib/) | `supabase.js` (read-only PostgREST client), `config.js` (party constants), `photo.js` + [PhotoCropper.jsx](../src/PhotoCropper.jsx), `useArticles`, `useBreaking` |
 | [src/wex/](../src/wex/) | Everything for the exchange. Screens: `WexTrade`, `WexDash`, `TickerDash`, `TickerRandom`, `WexAdmin` (GM tabs) |
 | src/wex, pure modules | Node-testable, no React: `chartSeries`, `portfolioSeries`, `tickerFeed`, `popScheduler`, `bell`, `format`, `palette`, `rules` |
-| [api/](../api/) | `submit.js` (filing), `gm.js` (newsroom), `wex.js` (guest: login, claim, portfolio, trade), `wexgm.js` (GM exchange). `_supabase.js` is shared and not routed |
+| [api/](../api/) | `submit.js` (filing), `comment.js` (comments), `gm.js` (newsroom), `wex.js` (guest: login, claim, portfolio, trade), `wexgm.js` (GM exchange). `_supabase.js` is shared and not routed |
 | [supabase/](../supabase/) | `schema.sql` (the full rebuild) plus migrations. See [database.md](database.md) |
 | [scripts/generate-players.mjs](../scripts/generate-players.mjs) | Builds the player roster |
 

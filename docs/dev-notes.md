@@ -57,6 +57,6 @@ reference. Nothing imports them and they are git-ignored.
 
 ## Limits
 
-Vercel Hobby allows 12 serverless functions; this project uses 4. On Supabase,
+Vercel Hobby allows 12 serverless functions; this project uses 5. On Supabase,
 watch **egress**. That is why photos are shrunk before upload, why articles are
 fetched only when they change, and why ticks are fetched incrementally.

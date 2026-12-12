@@ -69,6 +69,22 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
 
+      case "fetch_comments": {
+        const rows = await rest(
+          "comments",
+          `select=id,author_name,body,created_at&article_id=eq.${encodeURIComponent(params.article_id)}&order=created_at.asc`
+        );
+        return res.status(200).json(rows);
+      }
+
+      case "delete_comment": {
+        await fetch(`${SUPABASE_URL}/rest/v1/comments?id=eq.${encodeURIComponent(params.id)}`, {
+          method: "DELETE",
+          headers: serviceHeaders(),
+        });
+        return res.status(200).json({ ok: true });
+      }
+
       case "trigger_breaking": {
         await fetch(`${SUPABASE_URL}/rest/v1/events`, {
           method: "POST",

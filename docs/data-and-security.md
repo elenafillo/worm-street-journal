@@ -18,6 +18,7 @@
 |---|---|---|
 | `articles` | Stories, notices, events. `article_type`: `article` · `notice` · `entertainment` | only rows where `hidden = false` |
 | `events` | Breaking-news signals: `breaking_news`, `clear_breaking` | ✅ |
+| `comments` | Comments under stories. Written only by `/api/comment` | only those on stories anon can read |
 | `article_filers` | Who filed each story (`player_id`, `trading_name` copied at filing) | ❌ |
 | `companies` | Seven listed companies: ticker, price, `open_price`, `liquidity`, `color`, `ceo_name`, `ceo_player_id` (unique), halted | ✅ |
 | `price_ticks` | One row per price change, with `reason` (trade, gm_event, drift, reset…). The only full record of what happened | ✅ |
@@ -41,6 +42,7 @@ and 5:4 and shrunk to about 1600 px in the browser before upload
 | `leaderboard`, `trade_tape` | definer | Show names and net worth on the wall without granting anon `players` |
 | `market_health`, `company_stats` | definer | Totals and counts only (cash vs invested, volume, holder counts). No row about any one player |
 | `articles_version` | invoker | One row (visible count, newest `updated_at`) so screens can tell when to refetch. Runs under the reader's RLS, so it says nothing about hidden stories |
+| `comment_summary` | invoker | Per story: comment count and the newest comment, for the broadsheet |
 
 Supabase's linter reports four `security_definer_view` warnings. **They are
 expected.** Switching to `security_invoker` would make those views return nothing.

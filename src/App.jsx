@@ -4,6 +4,8 @@ import { supabase } from "./lib/supabase.js";
 import { DISPLAY_STYLE, PARTY_THURSDAY, FILING_NEEDS_LOGIN } from "./lib/config.js";
 import { useBreaking } from "./lib/useBreaking.js";
 import { useArticles, publishedAt } from "./lib/useArticles.js";
+import { useCommentSummary } from "./lib/useComments.js";
+import StoryScreen, { storyStyles } from "./StoryScreen.jsx";
 import WexTrade from "./wex/WexTrade.jsx";
 import WexAdmin from "./wex/WexAdmin.jsx";
 import { storedCode, wex } from "./wex/wexApi.js";
@@ -441,6 +443,23 @@ const styles = `
     color: var(--muted);
     margin-bottom: 8px;
   }
+
+  .gm-comments {
+    margin-top: 10px;
+    border-left: 2px solid var(--paper-darker);
+    padding-left: 10px;
+  }
+  .gm-comment {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--paper-dark);
+    overflow-wrap: anywhere;
+  }
+  .gm-comment .gm-btn { margin-right: 0; flex-shrink: 0; }
 
   .gm-btn {
     background: none;
@@ -910,10 +929,25 @@ const styles = `
     flex-shrink: 0;
   }
 
-  /* Clicking a front-page story jumps to its full text below. No visible
-     link, so the projector looks the same. */
-  .broadsheet-secondary-item.has-more { cursor: pointer; }
-  .broadsheet-secondary-item.has-more:hover .broadsheet-secondary-headline { text-decoration: underline; }
+  /* Clicking any story opens it on its own page (#story), with comments. No
+     visible link, so the projector looks the same. */
+  .story-link { cursor: pointer; }
+  .story-link:hover .broadsheet-secondary-headline,
+  .story-link:hover .broadsheet-hero-headline { text-decoration: underline; }
+
+  /* How many comments, and the newest. One line, so it never pushes a
+     front-page story out of its fixed box. */
+  .comment-tag {
+    font-family: 'IM Fell English', serif;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+  }
+  .comment-tag b { color: var(--ink); font-style: normal; }
 
   /* ── All stories, below the fold ── */
   /* The top margin is more than the column's bottom padding, so not a
@@ -948,13 +982,6 @@ const styles = `
     padding-bottom: 14px;
     margin-bottom: 14px;
     border-bottom: 1px solid var(--paper-darker);
-    scroll-margin-top: 14px;
-  }
-
-  .broadsheet-story.flash { animation: story-flash 1.6s ease-out; }
-  @keyframes story-flash {
-    from { background: var(--paper-darker); }
-    to { background: transparent; }
   }
 
   .broadsheet-story-image {
@@ -1410,6 +1437,20 @@ function DisplayScreen() {
 // ============================================================
 // Broadsheet Screen
 // ============================================================
+function openStory(id) {
+  window.location.hash = `story?id=${id}`;
+}
+
+/** "💬 3 · "lol same" — Dave" under a story, or nothing with no comments. */
+function CommentTag({ summary }) {
+  if (!summary) return null;
+  return (
+    <div className="comment-tag">
+      💬 <b>{summary.count}</b> · “{summary.last_body}” — {summary.last_author}
+    </div>
+  );
+}
+
 function BroadsheetScreen() {
   const hashQuery = window.location.hash.includes("?") ? window.location.hash.split("?")[1] : "";
   const params = new URLSearchParams(hashQuery);
@@ -1501,14 +1542,7 @@ function BroadsheetScreen() {
   // Three on the front page; every one of them, in full, below the fold.
   const secondaryArticles = otherArticles.slice(0, 3);
 
-  const jumpToStory = (id) => {
-    const el = document.getElementById(`story-${id}`);
-    if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-    el.classList.remove("flash");
-    void el.offsetWidth;   // restart the animation on a second click
-    el.classList.add("flash");
-  };
+  const commentSummary = useCommentSummary();
 
   const today = new Date().toLocaleDateString("en-GB", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
@@ -1545,7 +1579,7 @@ function BroadsheetScreen() {
                 <div className="empty-state">No reports filed yet. The worms are still burrowing.</div>
               )}
               {headline && (
-                <div className="broadsheet-hero">
+                <div className="broadsheet-hero story-link" onClick={() => openStory(headline.id)}>
                   <div className="broadsheet-hero-headline">{headline.headline}</div>
                   <div className="broadsheet-hero-layout">
                     {headline.image_url && (
@@ -1556,6 +1590,7 @@ function BroadsheetScreen() {
                       <div className="article-byline" style={{ marginTop: "10px" }}>
                         By {headline.author_name} · {formatDate(publishedAt(headline))}
                       </div>
+                      <CommentTag summary={commentSummary.get(headline.id)} />
                     </div>
                   </div>
                 </div>
@@ -1567,8 +1602,8 @@ function BroadsheetScreen() {
                     return (
                       <div
                         key={a.id}
-                        className={`broadsheet-secondary-item${cut ? " has-more" : ""}`}
-                        onClick={cut ? () => jumpToStory(a.id) : undefined}
+                        className="broadsheet-secondary-item story-link"
+                        onClick={() => openStory(a.id)}
                       >
                         {a.image_url && (
                           <img className="broadsheet-secondary-image" src={a.image_url} alt={a.headline} />
@@ -1578,6 +1613,7 @@ function BroadsheetScreen() {
                           {a.body.slice(0, 160)}{cut ? "…" : ""}
                         </div>
                         <div className="broadsheet-secondary-byline">By {a.author_name}</div>
+                        <CommentTag summary={commentSummary.get(a.id)} />
                       </div>
                     );
                   })}
@@ -1590,7 +1626,7 @@ function BroadsheetScreen() {
                 <div className="broadsheet-all-title">All Stories</div>
                 <div className="broadsheet-all-columns">
                   {otherArticles.map(a => (
-                    <div key={a.id} id={`story-${a.id}`} className="broadsheet-story">
+                    <div key={a.id} className="broadsheet-story story-link" onClick={() => openStory(a.id)}>
                       {a.image_url && (
                         <img className="broadsheet-story-image" src={a.image_url} alt={a.headline} loading="lazy" />
                       )}
@@ -1599,6 +1635,7 @@ function BroadsheetScreen() {
                       <div className="broadsheet-secondary-byline">
                         By {a.author_name} · {formatDate(publishedAt(a))}
                       </div>
+                      <CommentTag summary={commentSummary.get(a.id)} />
                     </div>
                   ))}
                 </div>
@@ -2156,6 +2193,29 @@ function GMPanel() {
     fetchArticles();
   }
 
+  // Comments per article, loaded when the Fed opens them. Absent = closed.
+  const [commentsFor, setCommentsFor] = useState({});
+
+  async function loadComments(articleId) {
+    const res = await gmAction("fetch_comments", { article_id: articleId });
+    const data = await res.json();
+    setCommentsFor(c => ({ ...c, [articleId]: Array.isArray(data) ? data : [] }));
+  }
+
+  function toggleComments(articleId) {
+    if (commentsFor[articleId]) {
+      setCommentsFor(c => { const next = { ...c }; delete next[articleId]; return next; });
+    } else {
+      loadComments(articleId);
+    }
+  }
+
+  async function deleteComment(articleId, id) {
+    if (!confirm("Delete this comment?")) return;
+    await gmAction("delete_comment", { id });
+    loadComments(articleId);
+  }
+
   async function toggleHeadline(article) {
     const current = article.can_be_headline !== false;
     await gmAction("headline", { id: article.id, can_be_headline: !current });
@@ -2303,6 +2363,22 @@ function GMPanel() {
           <button className="gm-btn delete" onClick={() => deleteArticle(a.id)}>
             Delete
           </button>
+          {(!a.article_type || a.article_type === "article") && (
+            <button className="gm-btn" onClick={() => toggleComments(a.id)}>
+              {commentsFor[a.id] ? "Hide comments" : "Comments"}
+            </button>
+          )}
+          {commentsFor[a.id] && (
+            <div className="gm-comments">
+              {commentsFor[a.id].length === 0 && <div className="gm-article-meta">No comments.</div>}
+              {commentsFor[a.id].map(c => (
+                <div key={c.id} className="gm-comment">
+                  <div><b>{c.author_name}</b> · {formatTime(c.created_at)}: {c.body}</div>
+                  <button className="gm-btn delete" onClick={() => deleteComment(a.id, c.id)}>Delete</button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       ))}
       {articles.length === 0 && (
@@ -2319,7 +2395,7 @@ function GMPanel() {
 // ============================================================
 // Root App with simple routing
 // ============================================================
-const ROUTES = ["broadsheet", "display", "submit", "gm", "trade", "wex", "ticker", "recap"];
+const ROUTES = ["broadsheet", "story", "display", "submit", "gm", "trade", "wex", "ticker", "recap"];
 
 // Wall screens that fill the viewport and draw no nav bar of their own.
 const BARE_ROUTES = ["ticker"];
@@ -2350,7 +2426,7 @@ export default function App() {
 
   return (
     <div data-style={DISPLAY_STYLE}>
-      <style>{styles}{wexStyles}{dashStyles}{tickerStyles}{cropperStyles}{recapStyles}</style>
+      <style>{styles}{wexStyles}{dashStyles}{tickerStyles}{cropperStyles}{recapStyles}{storyStyles}</style>
       {/* Five short labels, still one phone line without wrapping — roughly
           290px of text and gaps inside a 320px viewport. The old standalone
           "WSJ" brand is gone; it is now the broadsheet link itself.
@@ -2359,7 +2435,7 @@ export default function App() {
           slight lie. With trading over, RECAP has TRADE's slot; #trade still
           resolves, for old links and for logging in to see your own line. */}
       {!BARE_ROUTES.includes(route) && <div className="nav">
-        <span className={`nav-link ${route === "broadsheet" ? "active" : ""}`} onClick={() => navigate("broadsheet")}>
+        <span className={`nav-link ${route === "broadsheet" || route === "story" ? "active" : ""}`} onClick={() => navigate("broadsheet")}>
           WSJ
         </span>
         <span className={`nav-link ${route === "submit" ? "active" : ""}`} onClick={() => navigate("submit")}>
@@ -2378,6 +2454,7 @@ export default function App() {
       {route === "display" && <DisplayScreen />}
       {route === "ticker" && <TickerDash />}
       {route === "broadsheet" && <BroadsheetScreen />}
+      {route === "story" && <StoryScreen />}
       {route === "wex" && <WexDash />}
       {route === "trade" && <WexTrade />}
       {route === "recap" && <RecapScreen />}
