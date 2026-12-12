@@ -22,7 +22,8 @@ is closer to production, but on Node 24 / Windows it prints a libuv
 | `SUPABASE_URL` | `api/_supabase.js` |
 | `SUPABASE_SERVICE_ROLE_KEY` | `api/_supabase.js` (bypasses RLS, never sent to the browser) |
 | `GM_PASSWORD` | `api/gm.js`, `api/wexgm.js` |
-| `VAPID_PRIVATE_KEY` | Web Push sending (not built yet). Its public half is `VAPID_PUBLIC_KEY` in [config.js](../src/lib/config.js); change the two together |
+| `VAPID_PRIVATE_KEY` | `api/_push.js`, signing every Web Push. Its public half is `VAPID_PUBLIC_KEY` in [config.js](../src/lib/config.js); change the two together |
+| `PUSH_SECRET` | `api/push-send.js`. Must match the Vault secret `push_secret` (see [push-send.sql](../supabase/push-send.sql)) |
 
 Locally they go in `.env.local`; in production, in the Vercel dashboard. The anon
 key and the Supabase URL for the browser are hard-coded in

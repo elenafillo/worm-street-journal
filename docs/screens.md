@@ -108,8 +108,8 @@ One tick box per channel in `PUSH_CHANNELS` ([config.js](../src/lib/config.js)):
 **New stories** and **Every comment**. The first tick asks for permission and
 subscribes this device; unticking the last unsubscribes it. Per device, no login.
 On an iPhone in Safari it shows the Add to Home Screen steps instead: iOS only
-allows push from the Home Screen app. Sending isn't built yet, so for now this
-only saves the subscription.
+allows push from the Home Screen app. Stories are sent by the articles trigger
+through `/api/push-send`; comments by `/api/comment`. Tapping one opens the story.
 
 ## GM
 

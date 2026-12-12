@@ -16,6 +16,8 @@ self.addEventListener("push", (event) => {
     icon: "/icons/icon-192.png",
     // Same tag replaces rather than stacks: one notification per story.
     tag: data.tag,
+    // ...but still buzz when it does: a new comment on a busy story.
+    renotify: !!data.tag,
     // Android shows the photo; iOS ignores it.
     image: data.image,
     data: { url: data.url || "/" },
