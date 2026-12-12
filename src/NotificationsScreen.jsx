@@ -95,6 +95,46 @@ export default function NotificationsScreen() {
       )}
 
       {error && <div className="error-msg">{error}</div>}
+
+      <HowTo skipIPhone={support === "ios-install"} iPhoneFirst={isIOS()} />
+    </div>
+  );
+}
+
+// The explainer under the tick boxes. This phone's steps first; the iPhone
+// ones are left out when the note at the top is already showing them.
+function HowTo({ skipIPhone, iPhoneFirst }) {
+  const iPhone = !skipIPhone && (
+    <div key="iphone" className="form-group">
+      <div className="form-label">On an iPhone or iPad</div>
+      <ol className="form-note" style={{ paddingLeft: 20, margin: 0 }}>
+        <li>Open this page in <b>Safari</b>.</li>
+        <li>Tap <b>Share</b> (the square with the arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        <li>Open <b>Worm Street</b> from your Home Screen, tap <b>⋮</b>, and tick what you want.</li>
+        <li>Tap <b>Allow</b> when it asks.</li>
+      </ol>
+      <div className="form-note">Needs iOS 16.4 or later. It won&apos;t work from a Safari tab: Apple only allows it from the Home Screen.</div>
+    </div>
+  );
+  const android = (
+    <div key="android" className="form-group">
+      <div className="form-label">On Android</div>
+      <ol className="form-note" style={{ paddingLeft: 20, margin: 0 }}>
+        <li>Open this page in <b>Chrome</b>.</li>
+        <li>Tick what you want above, then tap <b>Allow</b>.</li>
+        <li>Optional: Chrome&apos;s menu → <b>Add to Home screen</b> for an app icon.</li>
+      </ol>
+    </div>
+  );
+
+  return (
+    <div style={{ marginTop: 36, borderTop: "1px solid var(--rule)", paddingTop: 20 }}>
+      <div className="form-subtitle" style={{ marginBottom: 16 }}>How to get notifications</div>
+      {iPhoneFirst ? [iPhone, android] : [android, iPhone]}
+      <div className="form-note">
+        Tapping a notification opens the story. To stop them, untick the boxes here,
+        or turn off Worm Street in your phone&apos;s notification settings.
+      </div>
     </div>
   );
 }
