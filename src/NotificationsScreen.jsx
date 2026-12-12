@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { PUSH_CHANNELS } from "./lib/config.js";
-import { pushSupport, isIOS, currentChannels, setChannels } from "./lib/push.js";
+import { pushSupport, isIOS, isStandalone, currentChannels, setChannels } from "./lib/push.js";
 
 // #notifications, behind the ⋮ in the nav. One tick box per channel; ticking
 // one asks for permission (first time) and subscribes this device. Unticking
@@ -91,6 +91,14 @@ export default function NotificationsScreen() {
           <div className="form-note">
             For this {isIOS() ? "phone" : "device"} only. No login needed.
           </div>
+          {/* Android delivers far more reliably to the installed app than to a tab. */}
+          {!isIOS() && !isStandalone() && (
+            <div className="form-login-note" style={{ marginTop: 16 }}>
+              Notifications from the browser can be unreliable. Install as an app by
+              clicking <b>Install</b> on the popup, or <b>&quot;Install and create shortcut&quot;</b> in
+              the Chrome settings.
+            </div>
+          )}
         </div>
       )}
 
@@ -121,8 +129,8 @@ function HowTo({ skipIPhone, iPhoneFirst }) {
       <div className="form-label">On Android</div>
       <ol className="form-note" style={{ paddingLeft: 20, margin: 0 }}>
         <li>Open this page in <b>Chrome</b>.</li>
+        <li>Click <b>Install</b> on the popup, or <b>&quot;Install and create shortcut&quot;</b> in the Chrome settings.</li>
         <li>Tick what you want above, then tap <b>Allow</b>.</li>
-        <li>Optional: Chrome&apos;s menu → <b>Add to Home screen</b> for an app icon.</li>
       </ol>
     </div>
   );
